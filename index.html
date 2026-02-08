@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Clean Steel Framework – Mind Map</title>
+<style>
+*, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
+
+:root {
+–bg:#e8f4f8;
+–blue:#3b82f6; –blueDark:#1e40af;
+–green:#22c55e; –greenDark:#16a34a;
+–orange:#f97316; –red:#ef4444;
+–purple:#9333ea; –yellow:#eab308;
+–txt:#0f172a; –txtMid:#475569;
+}
+
+@keyframes fadeIn { from{opacity:0;transform:scale(.95)} to{opacity:1;transform:scale(1)} }
+@keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.05)} }
+
+body {
+font-family:‘Segoe UI’,system-ui,sans-serif;
+background:linear-gradient(135deg, #dbeafe, #e0f2fe, #f0f9ff);
+background-attachment:fixed;
+color:var(–txt); padding:20px;
+overflow:auto;
+}
+
+.container {
+position:relative;
+min-width:1800px;
+margin:0 auto;
+}
+
+/* ═══════════════════════════════════════════
+HEADER
+═══════════════════════════════════════════ */
+.header {
+background:linear-gradient(135deg, var(–blue), var(–blueDark));
+color:#fff; border-radius:20px; padding:24px 32px;
+margin-bottom:32px; box-shadow:0 8px 32px rgba(59,130,246,.25);
+display:flex; justify-content:space-between; align-items:center;
+animation:fadeIn .6s;
+}
+.header h1 { font-size:28px; font-weight:900; }
+.header-btns { display:flex; gap:10px; }
+.btn {
+padding:10px 18px; border-radius:12px; border:none;
+font-size:13px; font-weight:700; cursor:pointer;
+transition:all .3s; box-shadow:0 4px 12px rgba(0,0,0,.15);
+}
+.btn-primary { background:#fff; color:var(–blue); }
+.btn-primary:hover { transform:translateY(-2px); }
+.btn-edit { background:var(–green); color:#fff; }
+.btn-edit.active { background:var(–orange); animation:pulse 2s infinite; }
+
+body.edit-mode .edit-btn { display:flex !important; }
+
+/* ═══════════════════════════════════════════
+MIND MAP CANVAS
+═══════════════════════════════════════════ */
+.mindmap {
+position:relative;
+padding:40px;
+min-height:800px;
+}
+
+svg.connections {
+position:absolute;
+top:0; left:0;
+width:100%; height:100%;
+pointer-events:none;
+z-index:1;
+}
+
+/* Root node */
+.root-node {
+position:absolute;
+left:50px; top:50%;
+transform:translateY(-50%);
+background:linear-gradient(135deg, var(–blue), var(–blueDark));
+color:#fff; padding:24px 32px;
+border-radius:16px; font-size:22px; font-weight:900;
+box-shadow:0 8px 24px rgba(59,130,246,.3);
+z-index:10;
+animation:fadeIn .8s;
+}
+
+/* Category nodes */
+.category-node {
+position:absolute;
+background:#fff;
+border-radius:16px;
+padding:20px 24px;
+box-shadow:0 6px 20px rgba(0,0,0,.1);
+cursor:pointer;
+transition:all .3s;
+z-index:10;
+border-left:6px solid var(–cat-color);
+min-width:280px;
+}
+.category-node:hover {
+transform:translateX(5px);
+box-shadow:0 8px 28px rgba(0,0,0,.15);
+}
+.cat-header {
+display:flex; align-items:center; gap:12px;
+margin-bottom:4px;
+}
+.cat-icon {
+width:40px; height:40px; border-radius:10px;
+display:flex; align-items:center; justify-content:center;
+font-size:20px;
+box-shadow:0 3px 10px rgba(0,0,0,.1);
+}
+.cat-title { font-size:18px; font-weight:800; color:var(–txt); flex:1; }
+.cat-toggle {
+width:28px; height:28px; border-radius:50%;
+background:var(–cat-color); color:#fff;
+display:flex; align-items:center; justify-content:center;
+font-size:14px; font-weight:700;
+transition:transform .3s;
+}
+.category-node.collapsed .cat-toggle { transform:rotate(180deg); }
+.cat-count {
+font-size:12px; color:var(–txtMid); font-weight:600;
+}
+
+.cat-edit-btns {
+position:absolute; top:8px; right:8px;
+display:none; gap:4px;
+}
+.cat-edit-btns button {
+padding:4px 10px; font-size:10px; font-weight:700;
+background:#f1f5f9; border:none; border-radius:6px;
+color:var(–txt); cursor:pointer;
+}
+.cat-edit-btns button:hover { background:#e2e8f0; }
+.cat-edit-btns .add { background:var(–green); color:#fff; }
+.cat-edit-btns .add:hover { background:var(–greenDark); }
+
+/* Process nodes */
+.process-node {
+position:absolute;
+background:linear-gradient(135deg, var(–cat-color), color-mix(in srgb, var(–cat-color) 80%, #000));
+color:#fff;
+border-radius:12px;
+padding:14px 20px;
+box-shadow:0 4px 16px rgba(0,0,0,.15);
+cursor:pointer;
+transition:all .3s;
+z-index:10;
+min-width:180px;
+text-align:center;
+}
+.process-node:hover {
+transform:translateX(5px);
+box-shadow:0 6px 20px rgba(0,0,0,.2);
+}
+.proc-name { font-size:15px; font-weight:700; }
+.proc-count { font-size:11px; opacity:.9; margin-top:4px; }
+
+.proc-edit-btns {
+position:absolute; top:6px; right:6px;
+display:none; gap:3px;
+}
+.proc-edit-btns button {
+padding:3px 8px; font-size:9px; font-weight:700;
+background:rgba(255,255,255,.3); border:none; border-radius:5px;
+color:#fff; cursor:pointer;
+}
+.proc-edit-btns button:hover { background:rgba(255,255,255,.5); }
+.proc-edit-btns .del { background:rgba(239,68,68,.8); }
+
+/* Sub-process nodes */
+.sp-node {
+position:absolute;
+background:#fff;
+border-radius:10px;
+padding:12px 16px;
+box-shadow:0 3px 12px rgba(0,0,0,.08);
+cursor:pointer;
+transition:all .3s;
+z-index:10;
+min-width:240px;
+border-left:4px solid var(–cat-color);
+}
+.sp-node:hover {
+transform:translateX(5px);
+box-shadow:0 5px 16px rgba(0,0,0,.12);
+}
+.sp-name { font-size:13px; font-weight:700; color:var(–txt); }
+.sp-proj-count {
+font-size:10px; color:var(–txtMid); font-weight:600;
+margin-top:4px;
+}
+
+.sp-edit-btns {
+position:absolute; top:6px; right:6px;
+display:none; gap:3px;
+}
+.sp-edit-btns button {
+padding:3px 8px; font-size:9px; font-weight:700;
+background:#f1f5f9; border:none; border-radius:5px;
+color:var(–txt); cursor:pointer;
+}
+.sp-edit-btns button:hover { background:#e2e8f0; }
+.sp-edit-btns .del { background:#fee2e2; color:var(–red); }
+
+/* Project panel */
+.project-panel {
+position:absolute;
+background:#fff;
+border-radius:12px;
+padding:16px 18px;
+box-shadow:0 4px 16px rgba(0,0,0,.1);
+z-index:10;
+min-width:600px;
+max-width:800px;
+border-top:4px solid var(–cat-color);
+}
+.proj-panel-title {
+font-size:14px; font-weight:800; color:var(–txt);
+margin-bottom:12px; padding-bottom:8px;
+border-bottom:2px solid #f1f5f9;
+}
+
+.project-card {
+background:#f8fafc;
+border-radius:8px;
+padding:10px 12px;
+margin-bottom:8px;
+border-left:3px solid var(–cat-color);
+position:relative;
+}
+.proj-header {
+display:flex; align-items:center; gap:10px;
+margin-bottom:8px;
+}
+.proj-status {
+padding:3px 10px; border-radius:12px;
+font-size:10px; font-weight:700;
+text-transform:uppercase;
+}
+.proj-status.running { background:var(–green); color:#fff; }
+.proj-status.progress { background:var(–yellow); color:#000; }
+.proj-name {
+font-size:13px; font-weight:700; color:var(–txt);
+flex:1;
+}
+.proj-type {
+padding:2px 8px; border-radius:10px;
+font-size:10px; font-weight:600;
+background:var(–blue); color:#fff;
+}
+.proj-team {
+padding:2px 8px; border-radius:10px;
+font-size:10px; font-weight:600;
+background:var(–purple); color:#fff;
+}
+
+.proj-locations {
+display:grid; grid-template-columns:repeat(5, 1fr);
+gap:6px; margin-top:8px;
+}
+.loc-box {
+background:#fff; border:1px solid #e2e8f0;
+border-radius:6px; padding:6px 4px;
+text-align:center;
+}
+.loc-name {
+font-size:9px; color:var(–txtMid);
+font-weight:700; margin-bottom:3px;
+}
+.loc-strike {
+font-size:11px; font-weight:800;
+color:var(–green);
+}
+.loc-strike.pending { color:var(–txtMid); }
+
+.proj-edit-btns {
+position:absolute; top:6px; right:6px;
+display:none; gap:3px;
+}
+.proj-edit-btns button {
+padding:2px 8px; font-size:9px; font-weight:700;
+background:#fff; border:1px solid #e2e8f0;
+border-radius:5px; color:var(–txt); cursor:pointer;
+}
+.proj-edit-btns button:hover { background:#f1f5f9; }
+.proj-edit-btns .del { background:#fee2e2; color:var(–red); border-color:var(–red); }
+
+.no-projects {
+background:#fef3c7; border:2px dashed var(–orange);
+border-radius:8px; padding:12px;
+text-align:center; font-size:12px; font-weight:700;
+color:var(–orange);
+}
+
+.add-proj-btn {
+padding:8px 14px; border:2px dashed var(–green);
+background:#dcfce7; color:var(–green);
+border-radius:8px; font-size:11px; font-weight:700;
+cursor:pointer; width:100%; margin-top:8px;
+transition:all .2s; display:none;
+}
+body.edit-mode .add-proj-btn { display:block; }
+.add-proj-btn:hover { background:var(–green); color:#fff; }
+
+/* ═══════════════════════════════════════════
+MODAL
+═══════════════════════════════════════════ */
+.modal {
+position:fixed; inset:0; background:rgba(0,0,0,.6);
+display:none; align-items:center; justify-content:center;
+z-index:1000; backdrop-filter:blur(6px);
+}
+.modal.show { display:flex; }
+.modal-content {
+background:#fff; border-radius:18px;
+width:90%; max-width:650px; max-height:85vh;
+overflow-y:auto; box-shadow:0 20px 60px rgba(0,0,0,.3);
+}
+.modal-header {
+background:linear-gradient(135deg, var(–blue), var(–blueDark));
+color:#fff; padding:20px 26px;
+border-radius:16px 16px 0 0;
+display:flex; justify-content:space-between; align-items:center;
+}
+.modal-title { font-size:18px; font-weight:800; }
+.modal-close {
+width:34px; height:34px; border-radius:50%;
+background:rgba(255,255,255,.2); border:none;
+color:#fff; font-size:20px; cursor:pointer;
+}
+.modal-close:hover { background:rgba(255,255,255,.35); }
+.modal-body { padding:22px; }
+.modal label {
+display:block; font-size:13px; font-weight:700;
+color:var(–txt); margin-top:12px; margin-bottom:5px;
+}
+.modal input, .modal textarea, .modal select {
+width:100%; padding:9px 12px; border:2px solid #e2e8f0;
+border-radius:8px; font-size:13px; font-family:inherit;
+}
+.modal input:focus, .modal textarea:focus, .modal select:focus {
+outline:none; border-color:var(–blue);
+}
+.modal textarea { min-height:70px; resize:vertical; }
+.modal-actions {
+display:flex; gap:8px; margin-top:18px;
+justify-content:flex-end;
+}
+.modal-btn {
+padding:10px 20px; border:none; border-radius:9px;
+font-size:13px; font-weight:700; cursor:pointer;
+}
+.modal-btn.cancel { background:#e2e8f0; color:var(–txt); }
+.modal-btn.save { background:var(–blue); color:#fff; }
+
+.strike-grid {
+display:grid; grid-template-columns:repeat(5, 1fr);
+gap:8px; margin-top:8px;
+}
+.strike-grid label {
+margin:0; font-size:11px;
+}
+.strike-grid input {
+margin-top:4px; padding:6px 8px;
+font-size:12px;
+}
+</style>
+
+</head>
+<body>
+
+<div class="container">
+<div class="header">
+<h1>🏭 Clean Steel Framework – Mind Map</h1>
+<div class="header-btns">
+<button class="btn btn-edit" onclick="toggleEditMode()">✏️ Edit Mode</button>
+<button class="btn btn-primary" onclick="exportData()">💾 Export</button>
+<button class="btn btn-primary" onclick="importData()">📂 Import</button>
+<button class="btn btn-primary" onclick="resetData()">🔄 Reset</button>
+</div>
+</div>
+
+<div class="mindmap" id="mindmap">
+<svg class="connections" id="connections"></svg>
+<div class="root-node">Clean Steel Framework</div>
+</div>
+</div>
+
+<div class="modal" id="modal">
+<div class="modal-content">
+<div class="modal-header">
+<div class="modal-title" id="modalTitle">Modal</div>
+<button class="modal-close" onclick="closeModal()">×</button>
+</div>
+<div class="modal-body" id="modalBody"></div>
+</div>
+</div>
+
+<script>
+const DEFAULT_DATA = {
+"A) Hot Metal Pretreatment": {
+color:"#ef4444", icon:"🔥",
+processes:{
+DS:[
+{name:"Desulfurization Process",projects:[
+{name:"DS Reagent Optimization",status:"running",type:"Model",team:"Automation",strikes:{LD1:"70",LD2:"68",LD3:"-",TSK:"75",TSM:"-"}}
+]},
+{name:"Initial Slag Raking",projects:[]},
+]
+}
+},
+"B) Primary Steelmaking": {
+color:"#f59e0b", icon:"⚙️",
+processes:{
+BOF:[
+{name:"Flux Addition & Blowing",projects:[
+{name:"BOF Static Model",status:"running",type:"Model",team:"Automation",strikes:{LD1:"60",LD2:"-",LD3:"-",TSK:"-",TSM:"-"}},
+{name:"AI End Blow Temp",status:"progress",type:"Model",team:"RD&T",strikes:{LD1:"-",LD2:"-",LD3:"-",TSK:"-",TSM:"-"}}
+]},
+{name:"Tapping",projects:[
+{name:"Slag Detection",status:"running",type:"Sensor",team:"Automation",strikes:{LD1:"75",LD2:"72",LD3:"-",TSK:"78",TSM:"-"}}
+]},
+],
+OLP:[],
+CONARC:[{name:"Blowing & Arcing",projects:[]}],
+CASOB:[]
+}
+},
+"C) Secondary Steelmaking": {
+color:"#3b82f6", icon:"⚗️",
+processes:{
+LF:[
+{name:"Ferro-Alloy Addition",projects:[
+{name:"Ferro Alloy Optimization",status:"running",type:"Model",team:"Automation",strikes:{LD1:"68",LD2:"65",LD3:"-",TSK:"70",TSM:"-"}}
+]},
+],
+RH:[
+{name:"Vacuum Degassing",projects:[
+{name:"Superheat Prediction (RH)",status:"progress",type:"Model",team:"RD&T",strikes:{LD1:"-",LD2:"-",LD3:"-",TSK:"-",TSM:"-"}}
+]},
+],
+EAF:[]
+}
+},
+"D) Casting": {
+color:"#9333ea", icon:"🏗️",
+processes:{
+"Slab Caster":[
+{name:"Ladle Teeming",projects:[
+{name:"AMEPA Slag Monitoring",status:"running",type:"Sensor",team:"Automation",strikes:{LD1:"95",LD2:"93",LD3:"-",TSK:"96",TSM:"-"}}
+]},
+{name:"Casting Operation",projects:[
+{name:"Breakout Detection",status:"running",type:"Sensor",team:"Automation",strikes:{LD1:"92",LD2:"90",LD3:"-",TSK:"94",TSM:"-"}},
+{name:"LFC Prediction",status:"progress",type:"Model",team:"RD&T",strikes:{LD1:"-",LD2:"-",LD3:"-",TSK:"-",TSM:"-"}}
+]},
+],
+"Billet Caster":[],
+"Thin Slab Caster":[]
+}
+}
+};
+
+let DATA = {};
+let editMode = false;
+let collapsedNodes = new Set();
+let expandedSPs = new Set();
+
+function saveState(){
+localStorage.setItem("mindmap_data", JSON.stringify(DATA));
+localStorage.setItem("mindmap_collapsed", JSON.stringify([...collapsedNodes]));
+localStorage.setItem("mindmap_expanded", JSON.stringify([...expandedSPs]));
+}
+
+function loadState(){
+const saved = localStorage.getItem("mindmap_data");
+DATA = saved ? JSON.parse(saved) : JSON.parse(JSON.stringify(DEFAULT_DATA));
+const collapsed = localStorage.getItem("mindmap_collapsed");
+collapsedNodes = collapsed ? new Set(JSON.parse(collapsed)) : new Set();
+const expanded = localStorage.getItem("mindmap_expanded");
+expandedSPs = expanded ? new Set(JSON.parse(expanded)) : new Set();
+}
+
+function toggleEditMode(){
+editMode = !editMode;
+document.body.classList.toggle("edit-mode", editMode);
+document.querySelector('.btn-edit').classList.toggle('active', editMode);
+render();
+}
+
+function resetData(){
+if(confirm("Reset to defaults?")){
+localStorage.clear();
+location.reload();
+}
+}
+
+function exportData(){
+const blob = new Blob([JSON.stringify(DATA,null,2)], {type:"application/json"});
+const url = URL.createObjectURL(blob);
+const a = document.createElement("a");
+a.href = url; a.download = "mindmap_export.json"; a.click();
+}
+
+function importData(){
+const input = document.createElement("input");
+input.type = "file"; input.accept = ".json";
+input.onchange = e => {
+const file = e.target.files[0];
+if(!file) return;
+const reader = new FileReader();
+reader.onload = ev => {
+try {
+DATA = JSON.parse(ev.target.result);
+saveState();
+location.reload();
+} catch(err) { alert("Invalid JSON"); }
+};
+reader.readAsText(file);
+};
+input.click();
+}
+
+function toggleNode(id){
+if(collapsedNodes.has(id)) collapsedNodes.delete(id);
+else collapsedNodes.add(id);
+saveState();
+render();
+}
+
+function toggleSP(id){
+if(expandedSPs.has(id)) expandedSPs.delete(id);
+else expandedSPs.add(id);
+saveState();
+render();
+}
+
+function render(){
+const map = document.getElementById('mindmap');
+const svg = document.getElementById('connections');
+
+// Clear
+map.querySelectorAll('.category-node, .process-node, .sp-node, .project-panel').forEach(n=>n.remove());
+svg.innerHTML = '';
+
+let catY = 100;
+const rootX = 50, rootY = map.offsetHeight / 2;
+
+Object.keys(DATA).forEach((catKey, catIdx) => {
+const cat = DATA[catKey];
+const catId = `cat-${catIdx}`;
+const catCollapsed = collapsedNodes.has(catId);
+const procCount = Object.keys(cat.processes).length;
+const spCount = Object.values(cat.processes).reduce((a,sps)=>a+sps.length,0);
+
+const catX = 350;
+const catNode = document.createElement('div');
+catNode.className = `category-node ${catCollapsed?'collapsed':''}`;
+catNode.style.cssText = `--cat-color:${cat.color}; left:${catX}px; top:${catY}px`;
+catNode.innerHTML = `
+<div class="cat-header" onclick="toggleNode('${catId}')">
+<div class="cat-icon" style="background:${cat.color}">${cat.icon}</div>
+<div class="cat-title">${catKey}</div>
+<div class="cat-toggle">${catCollapsed?'▶':'▼'}</div>
+</div>
+<div class="cat-count">${procCount} processes · ${spCount} sub-processes</div>
+<div class="cat-edit-btns">
+<button class="add" onclick="event.stopPropagation(); openProcessModal('${catKey}')">+ Add Process</button>
+<button onclick="event.stopPropagation(); editCategory('${catKey}')">Edit</button>
+</div>
+`;
+map.appendChild(catNode);
+
+// Line from root to category
+drawLine(svg, rootX+200, rootY, catX, catY+40, cat.color);
+
+if(!catCollapsed){
+let procY = catY - 60;
+
+Object.keys(cat.processes).forEach((procKey, procIdx) => {
+const sps = cat.processes[procKey];
+const procId = `proc-${catIdx}-${procIdx}`;
+const procCollapsed = collapsedNodes.has(procId);
+
+const procX = 680;
+const procNode = document.createElement('div');
+procNode.className = `process-node ${procCollapsed?'collapsed':''}`;
+procNode.style.cssText = `--cat-color:${cat.color}; left:${procX}px; top:${procY}px`;
+procNode.innerHTML = `
+<div onclick="toggleNode('${procId}')">
+<div class="proc-name">${procKey}</div>
+<div class="proc-count">${sps.length} sub-processes</div>
+</div>
+<div class="proc-edit-btns">
+<button onclick="event.stopPropagation(); openSPModal('${catKey}','${procKey}')">+ SP</button>
+<button onclick="event.stopPropagation(); editProcess('${catKey}','${procKey}')">Edit</button>
+<button class="del" onclick="event.stopPropagation(); deleteProcess('${catKey}','${procKey}')">Del</button>
+</div>
+`;
+map.appendChild(procNode);
+
+// Line from category to process
+drawLine(svg, catX+280, catY+40, procX, procY+30, cat.color);
+
+if(!procCollapsed && sps.length > 0){
+let spY = procY - 40;
+
+sps.forEach((sp, spIdx) => {
+const spId = `sp-${catIdx}-${procIdx}-${spIdx}`;
+const spExpanded = expandedSPs.has(spId);
+
+const spX = 920;
+const spNode = document.createElement('div');
+spNode.className = 'sp-node';
+spNode.style.cssText = `--cat-color:${cat.color}; left:${spX}px; top:${spY}px`;
+spNode.innerHTML = `
+<div onclick="toggleSP('${spId}')">
+<div class="sp-name">${sp.name}</div>
+<div class="sp-proj-count">${sp.projects.length} projects</div>
+</div>
+<div class="sp-edit-btns">
+<button onclick="event.stopPropagation(); editSP('${catKey}','${procKey}',${spIdx})">Edit</button>
+<button class="del" onclick="event.stopPropagation(); deleteSP('${catKey}','${procKey}',${spIdx})">Del</button>
+</div>
+`;
+map.appendChild(spNode);
+
+// Line from process to SP
+drawLine(svg, procX+180, procY+30, spX, spY+20, cat.color);
+
+if(spExpanded){
+const projX = 1210;
+const projPanel = document.createElement('div');
+projPanel.className = 'project-panel';
+projPanel.style.cssText = `--cat-color:${cat.color}; left:${projX}px; top:${spY}px`;
+
+let projHTML = `<div class="proj-panel-title">Projects for ${sp.name}</div>`;
+
+if(sp.projects.length === 0){
+projHTML += `<div class="no-projects">⚠️ No Projects – Clean Steel requirement not met</div>`;
+} else {
+sp.projects.forEach((proj, pIdx) => {
+projHTML += `<div class="project-card">
+<div class="proj-header">
+<div class="proj-status ${proj.status}">${proj.status==='running'?'✓ Running':'⏳ Progress'}</div>
+<div class="proj-name">${proj.name}</div>
+<div class="proj-type">${proj.type}</div>
+<div class="proj-team">${proj.team}</div>
+</div>
+<div class="proj-locations">
+${['LD1','LD2','LD3','TSK','TSM'].map(loc=>`
+<div class="loc-box">
+<div class="loc-name">${loc}</div>
+<div class="loc-strike ${proj.strikes[loc]==='-'?'pending':''}">${proj.strikes[loc]==='-'?'—':proj.strikes[loc]+'%'}</div>
+</div>
+`).join('')}
+</div>
+<div class="proj-edit-btns">
+<button onclick="editProject('${catKey}','${procKey}',${spIdx},${pIdx})">Edit</button>
+<button class="del" onclick="deleteProject('${catKey}','${procKey}',${spIdx},${pIdx})">Del</button>
+</div>
+</div>`;
+});
+}
+
+projHTML += `<button class="add-proj-btn" onclick="openProjectModal('${catKey}','${procKey}',${spIdx})">+ Add Project</button>`;
+projPanel.innerHTML = projHTML;
+map.appendChild(projPanel);
+
+// Line from SP to projects
+drawLine(svg, spX+240, spY+20, projX, spY+20, cat.color);
+}
+
+spY += 100;
+});
+}
+
+procY += 150;
+});
+}
+
+catY += 200;
+});
+}
+
+function drawLine(svg, x1, y1, x2, y2, color){
+const midX = (x1 + x2) / 2;
+const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+path.setAttribute('d', `M${x1},${y1} C${midX},${y1} ${midX},${y2} ${x2},${y2}`);
+path.setAttribute('stroke', color);
+path.setAttribute('stroke-width', '2');
+path.setAttribute('fill', 'none');
+path.setAttribute('opacity', '0.4');
+svg.appendChild(path);
+}
+
+function showModal(content, title){
+document.getElementById('modalTitle').textContent = title;
+document.getElementById('modalBody').innerHTML = content;
+document.getElementById('modal').classList.add('show');
+}
+function closeModal(){ document.getElementById('modal').classList.remove('show'); }
+
+// CRUD functions
+function editCategory(key){
+const cat = DATA[key];
+showModal(`
+<label>Category Name</label>
+<input id="catName" value="${key}" disabled/>
+<label>Icon</label>
+<input id="catIcon" value="${cat.icon}"/>
+<label>Color</label>
+<input id="catColor" type="color" value="${cat.color}"/>
+<div class="modal-actions">
+<button class="modal-btn cancel" onclick="closeModal()">Cancel</button>
+<button class="modal-btn save" onclick="saveCategoryEdit('${key}')">Save</button>
+</div>
+`, 'Edit Category');
+}
+
+function saveCategoryEdit(key){
+DATA[key].icon = document.getElementById('catIcon').value;
+DATA[key].color = document.getElementById('catColor').value;
+saveState();
+closeModal();
+render();
+}
+
+function openProcessModal(catKey, procKey=null){
+const isEdit = procKey !== null;
+showModal(`
+<label>Process Name</label>
+<input id="procName" value="${procKey||''}" placeholder="e.g. RH, EAF"/>
+<div class="modal-actions">
+<button class="modal-btn cancel" onclick="closeModal()">Cancel</button>
+<button class="modal-btn save" onclick="saveProcess('${catKey}',${isEdit?`'${procKey}'`:null})">Save</button>
+</div>
+`, `${isEdit?'Edit':'Add'} Process to ${catKey}`);
+}
+
+function saveProcess(catKey, oldKey){
+const name = document.getElementById('procName').value.trim();
+if(!name) return alert("Name required");
+if(!oldKey && DATA[catKey].processes[name]) return alert("Process exists");
+if(oldKey && oldKey !== name){
+DATA[catKey].processes[name] = DATA[catKey].processes[oldKey];
+delete DATA[catKey].processes[oldKey];
+}
+if(!DATA[catKey].processes[name]) DATA[catKey].processes[name] = [];
+saveState();
+closeModal();
+render();
+}
+
+function editProcess(catKey, procKey){ openProcessModal(catKey, procKey); }
+function deleteProcess(catKey, procKey){
+if(!confirm(`Delete ${procKey}?`)) return;
+delete DATA[catKey].processes[procKey];
+saveState();
+render();
+}
+
+function openSPModal(catKey, procKey, spIdx=null){
+const isEdit = spIdx !== null;
+const sp = isEdit ? DATA[catKey].processes[procKey][spIdx] : {name:"",projects:[]};
+showModal(`
+<label>Sub-Process Name</label>
+<input id="spName" value="${sp.name}" placeholder="e.g. Tapping"/>
+<div class="modal-actions">
+<button class="modal-btn cancel" onclick="closeModal()">Cancel</button>
+<button class="modal-btn save" onclick="saveSP('${catKey}','${procKey}',${spIdx})">Save</button>
+</div>
+`, `${isEdit?'Edit':'Add'} Sub-Process`);
+}
+
+function saveSP(catKey, procKey, idx){
+const name = document.getElementById('spName').value.trim();
+if(!name) return alert("Name required");
+if(idx !== null){
+DATA[catKey].processes[procKey][idx].name = name;
+} else {
+DATA[catKey].processes[procKey].push({name,projects:[]});
+}
+saveState();
+closeModal();
+render();
+}
+
+function editSP(catKey, procKey, idx){ openSPModal(catKey, procKey, idx); }
+function deleteSP(catKey, procKey, idx){
+if(!confirm(`Delete "${DATA[catKey].processes[procKey][idx].name}"?`)) return;
+DATA[catKey].processes[procKey].splice(idx, 1);
+saveState();
+render();
+}
+
+function openProjectModal(catKey, procKey, spIdx, pIdx=null){
+const isEdit = pIdx !== null;
+const proj = isEdit ? DATA[catKey].processes[procKey][spIdx].projects[pIdx] : {name:"",status:"running",type:"Model",team:"Automation",strikes:{LD1:"-",LD2:"-",LD3:"-",TSK:"-",TSM:"-"}};
+showModal(`
+<label>Project Name</label>
+<input id="projName" value="${proj.name}"/>
+<label>Status</label>
+<select id="projStatus">
+<option value="running" ${proj.status==='running'?'selected':''}>Running</option>
+<option value="progress" ${proj.status==='progress'?'selected':''}>In Progress</option>
+</select>
+<label>Type</label>
+<select id="projType">
+<option value="Model" ${proj.type==='Model'?'selected':''}>Model</option>
+<option value="Sensor" ${proj.type==='Sensor'?'selected':''}>Sensor</option>
+</select>
+<label>Team</label>
+<select id="projTeam">
+<option value="Automation" ${proj.team==='Automation'?'selected':''}>Automation</option>
+<option value="RD&T" ${proj.team==='RD&T'?'selected':''}>RD&T</option>
+</select>
+<label>Strike Rate by Location (%)</label>
+<div class="strike-grid">
+${['LD1','LD2','LD3','TSK','TSM'].map(loc=>`
+<label>${loc}<input id="strike${loc}" value="${proj.strikes[loc]}" placeholder="-"/></label>
+`).join('')}
+</div>
+<div class="modal-actions">
+<button class="modal-btn cancel" onclick="closeModal()">Cancel</button>
+<button class="modal-btn save" onclick="saveProject('${catKey}','${procKey}',${spIdx},${pIdx})">Save</button>
+</div>
+`, `${isEdit?'Edit':'Add'} Project`);
+}
+
+function saveProject(catKey, procKey, spIdx, pIdx){
+const name = document.getElementById('projName').value.trim();
+const status = document.getElementById('projStatus').value;
+const type = document.getElementById('projType').value;
+const team = document.getElementById('projTeam').value;
+const strikes = {};
+['LD1','LD2','LD3','TSK','TSM'].forEach(loc => {
+strikes[loc] = document.getElementById('strike'+loc).value.trim() || '-';
+});
+if(!name) return alert("Name required");
+const proj = {name,status,type,team,strikes};
+if(pIdx !== null){
+DATA[catKey].processes[procKey][spIdx].projects[pIdx] = proj;
+} else {
+DATA[catKey].processes[procKey][spIdx].projects.push(proj);
+}
+saveState();
+closeModal();
+render();
+}
+
+function editProject(catKey, procKey, spIdx, pIdx){ openProjectModal(catKey, procKey, spIdx, pIdx); }
+function deleteProject(catKey, procKey, spIdx, pIdx){
+if(!confirm(`Delete "${DATA[catKey].processes[procKey][spIdx].projects[pIdx].name}"?`)) return;
+DATA[catKey].processes[procKey][spIdx].projects.splice(pIdx, 1);
+saveState();
+render();
+}
+
+loadState();
+render();
+</script>
+
+</body>
+</html>
